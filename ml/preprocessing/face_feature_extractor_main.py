@@ -26,7 +26,6 @@ class FaceFeatureExtractor:
         for face in faces:
             landmarks = self.predictor(gray, face)
 
-            # Извлечение признаков из разных модулей
             geometry_features = extract_geometry_features(landmarks)
             color_texture_features = extract_color_texture_features(image, gray, landmarks)
             frequency_artifacts_features = extract_frequency_artifacts_features(image, gray, landmarks)
@@ -35,7 +34,6 @@ class FaceFeatureExtractor:
             hair_structure_features = extract_hair_structure_features(image, gray, landmarks)
             perspective_depth_features = extract_perspective_depth_features(image, gray, landmarks)
 
-            # Объединение всех признаков в один словарь
             features = {**geometry_features,
                         **color_texture_features,
                         **frequency_artifacts_features,

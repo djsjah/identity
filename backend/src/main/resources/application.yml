@@ -2,6 +2,9 @@ server:
   port: ${SERVER_PORT}
 
 spring:
+  application:
+    name: identity-backend
+
   config:
     import: "file:./.env[.properties]"
 
@@ -9,8 +12,10 @@ spring:
     deserialization:
       fail-on-null-for-primitives: true
 
-  application:
-    name: identity-backend
+  task:
+    scheduling:
+      pool:
+        size: 2
 
   datasource:
     url: ${DB_URL}
@@ -66,10 +71,17 @@ app:
     dispatch-interval-ms: 2000
     worker-enabled: true
 
+  monitoring:
+    provider: micrometer
+
   ml:
     predict-url: ${ML_PREDICT_URL}
+    info-url: ${ML_MODEL_INFO_URL}
     connect-timeout: 3s
     read-timeout: 15s
+    sync:
+      initial-delay: 5s
+      interval: 30m
 
   security:
     cors:
@@ -102,3 +114,20 @@ app:
       api-call-timeout: 15s
       api-call-attempt-timeout: 5s
       max-object-size: 5MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - prometheus
+
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        identity.image.verification.duration: true
+
+      maximum-expected-value:
+        identity.image.verification.duration: 10m

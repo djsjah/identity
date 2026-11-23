@@ -9,6 +9,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import com.identity.core.model.version.ModelVersionConstraints;
+
 @Entity
 @Table(name = "model_version")
 @Getter
@@ -26,13 +28,17 @@ public class ModelVersion {
     )
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50, updatable = false)
+    @Column(nullable = false, unique = true, length = ModelVersionConstraints.VERSION_MAX_LENGTH, updatable = false)
     private String version;
 
-    @Column(name = "feature_version", nullable = false, length = 50, updatable = false)
+    @Column(name = "feature_version", nullable = false,
+            length = ModelVersionConstraints.FEATURE_VERSION_MAX_LENGTH,
+            updatable = false)
     private String featureVersion;
 
-    @Column(name = "dataset_version", nullable = false, length = 100, updatable = false)
+    @Column(name = "dataset_version", nullable = false,
+            length = ModelVersionConstraints.DATASET_VERSION_MAX_LENGTH,
+            updatable = false)
     private String datasetVersion;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -40,6 +46,10 @@ public class ModelVersion {
 
     @Column(name = "is_active", nullable = false)
     private boolean active;
+
+    public void activate() { this.active = true; }
+
+    public void deactivate() { this.active = false; }
 
     @Builder
     private ModelVersion(

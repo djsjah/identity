@@ -30,6 +30,7 @@ public class VerificationHistoryMapper {
                         history.getUser().getUsername(),
                         history.getUser().getEmail()
                 ),
+                history.getModelVersion() == null ? null : history.getModelVersion().getVersion(),
                 history.getVerificationDate(),
                 history.getResult()
         );
@@ -46,10 +47,8 @@ public class VerificationHistoryMapper {
                 historyDTO.id(),
                 historyDTO.image(),
                 historyDTO.user(),
-                new VerificationHistoryDetailsDTO.UserSnapshot(
-                        userVersion.getRole(),
-                        userVersion.getEmail()
-                ),
+                new VerificationHistoryDetailsDTO.UserSnapshot(userVersion.getRole(), userVersion.getEmail()),
+                historyDTO.modelVersion(),
                 historyDTO.verificationDate(),
                 historyDTO.result()
         );

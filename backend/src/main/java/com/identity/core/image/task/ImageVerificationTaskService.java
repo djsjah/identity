@@ -1,5 +1,6 @@
 package com.identity.core.image.task;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -10,7 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.identity.app.utils.TransactionCallbacks;
 import com.identity.app.utils.UtcDateTimes;
+import com.identity.core.image.port.ImageVerificationMetrics;
 import com.identity.core.image.service.ImageVerificationWriter;
 import com.identity.core.image.task.dto.ImageVerificationTaskClaimDTO;
 import com.identity.core.image.task.dto.ImageVerificationTaskStatusDTO;
@@ -32,6 +35,7 @@ public class ImageVerificationTaskService {
     private final VerificationTaskRepository taskRepository;
     private final ImageRepository imageRepository;
     private final ImageVerificationWriter verificationWriter;
+    private final ImageVerificationMetrics verificationMetrics;
 
     @Transactional(readOnly = true)
     public ImageVerificationTaskStatusDTO getStatus(long userId, String imageId) {
@@ -96,6 +100,9 @@ public class ImageVerificationTaskService {
         task.setStatus(ImageVerificationTaskStatus.COMPLETED);
         task.setFinishedAt(now);
         task.setErrorCode(null);
+
+        Duration totalDuration = Duration.between(task.getCreatedAt(), now);
+        TransactionCallbacks.afterCommit(() -> verificationMetrics.recordCompleted(totalDuration));
     }
 
     @Transactional
@@ -116,6 +123,8 @@ public class ImageVerificationTaskService {
             task.setStatus(ImageVerificationTaskStatus.FAILED);
             task.setFinishedAt(now);
             task.setErrorCode(verificationFailure);
+
+            TransactionCallbacks.afterCommit(() -> verificationMetrics.recordFailed(1, verificationFailure));
         }
     }
 
@@ -146,7 +155,7 @@ public class ImageVerificationTaskService {
         LocalDateTime now = UtcDateTimes.nowMicros();
         LocalDateTime cutoff = now.minusSeconds(PROCESSING_LEASE_SECONDS);
 
-        taskRepository.failStaleTasks(
+        int failedCount = taskRepository.failStaleTasks(
                 MAX_ATTEMPTS,
                 ImageVerificationTaskStatus.PROCESSING,
                 ImageVerificationTaskStatus.FAILED,
@@ -154,6 +163,7 @@ public class ImageVerificationTaskService {
                 now,
                 cutoff
         );
+
         taskRepository.recoverStaleTasks(
                 MAX_ATTEMPTS,
                 ImageVerificationTaskStatus.PROCESSING,
@@ -161,6 +171,13 @@ public class ImageVerificationTaskService {
                 now,
                 cutoff
         );
+
+        if (failedCount > 0) {
+            TransactionCallbacks.afterCommit(() -> verificationMetrics.recordFailed(
+                    failedCount,
+                    ImageVerificationFailure.PROCESSING_TIMEOUT
+            ));
+        }
     }
 
     private static boolean isStaleClaim(VerificationTask task, ImageVerificationTaskClaimDTO taskClaim) {

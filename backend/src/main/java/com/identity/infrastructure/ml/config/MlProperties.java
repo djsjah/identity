@@ -11,6 +11,7 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "app.ml")
 public record MlProperties(
         @NotNull URI predictUrl,
+        @NotNull URI infoUrl,
         @NotNull Duration connectTimeout,
         @NotNull Duration readTimeout
 ) { }

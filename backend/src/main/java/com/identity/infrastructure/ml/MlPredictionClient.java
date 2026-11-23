@@ -1,5 +1,6 @@
 package com.identity.infrastructure.ml;
 
+import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -17,11 +18,12 @@ import com.identity.infrastructure.ml.dto.PredictionResponseDTO;
 @Component
 @LogExecutionTime
 @RequiredArgsConstructor
-public class NeuralNetworkClient {
+public class MlPredictionClient {
     private static final String FILE_PART_NAME = "file";
 
     private final RestTemplate restTemplate;
     private final MlProperties properties;
+    private final Validator validator;
 
     public PredictionResponseDTO sendImageToPrediction(String filename, String contentType, byte[] content) {
         MultipartBodyBuilder bodyBuilder = new MultipartBodyBuilder();
@@ -44,7 +46,7 @@ public class NeuralNetworkClient {
         return prediction;
     }
 
-    private static void validatePrediction(PredictionResponseDTO prediction) {
+    private void validatePrediction(PredictionResponseDTO prediction) {
         Double probability = prediction.fakeProbability();
         if (probability == null || !Double.isFinite(probability) || probability < 0.0 || probability > 1.0) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "ML service returned an invalid probability");
@@ -70,6 +72,10 @@ public class NeuralNetworkClient {
 
         if (prediction.imageName() == null || prediction.imageName().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "ML service returned an invalid image name");
+        }
+
+        if (prediction.modelVersion() == null || !validator.validate(prediction.modelVersion()).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "ML service returned invalid model metadata");
         }
     }
 }

@@ -59,7 +59,7 @@ public interface VerificationTaskRepository extends JpaRepository<VerificationTa
             SET t.status = :failed, t.errorCode = :timeout, t.finishedAt = :now
             WHERE t.status = :processing AND t.startedAt < :cutoff AND t.attempts >= :maxAttempts
             """)
-    void failStaleTasks(
+    int failStaleTasks(
             @Param("maxAttempts") int maxAttempts,
             @Param("processing") ImageVerificationTaskStatus processing,
             @Param("failed") ImageVerificationTaskStatus failed,

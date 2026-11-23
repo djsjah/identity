@@ -1,12 +1,15 @@
 COMPOSE := docker compose --env-file .env -f deploy/docker-compose.yml
 
-.PHONY: config up dev down stop restart ps logs
+.PHONY: config logs
 
 config:
 	$(COMPOSE) config --quiet
 
 up:
 	$(COMPOSE) up -d
+
+monitoring-up:
+	$(COMPOSE) up -d prometheus grafana
 
 dev:
 	$(COMPOSE) up
@@ -25,3 +28,6 @@ ps:
 
 logs:
 	$(COMPOSE) logs -f --tail=100
+
+prometheus-recreate:
+	$(COMPOSE) up -d --force-recreate --no-deps prometheus

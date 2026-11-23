@@ -8,7 +8,9 @@ public enum ImageVerificationFailure {
     ML_UNAVAILABLE(true),
     STORAGE_UNAVAILABLE(true),
     ANALYSIS_FAILED(false),
-    PROCESSING_TIMEOUT(true);
+    PROCESSING_TIMEOUT(true),
+    MODEL_VERSION_CONFLICT(false),
+    PERSISTENCE_FAILED(true);
 
     private final boolean retryable;
 

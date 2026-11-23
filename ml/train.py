@@ -44,10 +44,8 @@ def mark(image_files, out_dir):
             model_selection=1, min_detection_confidence=0.5) as face_detection:
         for idx, file in enumerate(image_files):
             image = cv2.imread(file)
-            # Convert the BGR image to RGB and process it with MediaPipe Face Detection.
             results = face_detection.process(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
 
-            # Draw face detections of each face.
             if not results.detections:
                 continue
             annotated_image = image.copy()
@@ -62,16 +60,12 @@ def mark(image_files, out_dir):
 def drawSimpl(hull, points):
     fig = plt.figure()
     ax = fig.add_subplot(111, projection="3d")
-
-    # Plot defining corner points
     ax.plot(points.T[0], points.T[1], points.T[2], "ko")
 
-    # 12 = 2 * 6 faces are the simplices (2 simplices per square face)
     for s in hull.simplices:
-        s = np.append(s, s[0])  # Here we cycle back to the first coordinate
+        s = np.append(s, s[0])
         ax.plot(points[s, 0], points[s, 1], points[s, 2], "r-")
 
-    # Make axis label
     for i in ["x", "y", "z"]:
         eval("ax.set_{:s}label('{:s}')".format(i, i))
 
@@ -83,7 +77,7 @@ def rgb_to_hex(rgb):
 
 
 def drawXYZ(x, y, z):
-    with open("coeffs_points", "rb") as fp:  # Unpickling
+    with open("coeffs_points", "rb") as fp:
         coeffs = pickle.load(fp)
 
     coeffs = np.array(coeffs)
@@ -96,26 +90,13 @@ def drawXYZ(x, y, z):
     print(len(x))
     counter = 0
     for xyz, label in zip(zip(x, y, z), coeffs):
-        # if counter in coeffs_best:
-        #     label = 1
-        #     color = rgb_to_hex((int((255 * label) // 1), int((255 * (1 - label)) // 1), 0))
-        #     ax.scatter(*xyz, color=f"#{color}")
-        # else:
-        #     label = 0
-        #
-        # counter += 1
         size = label * 50
         color = rgb_to_hex((int((255 * label) // 1), int((255 * (1 - label)) // 1), 0))
         ax.scatter(*xyz, color=f"#{color}", s=size)
 
     c = x + y
-    # ax.scatter(x, y, z, c=c)
-    # plotting
-    # ax.plot3D(x, y, z, 'green')
-    # Hide grid lines
     ax.grid(False)
 
-    # Hide axes ticks
     ax.set_xticks([])
     ax.set_yticks([])
     ax.set_zticks([])
@@ -194,10 +175,8 @@ def mark_mesh(image_files, out_dir):
             area = None
             height = None
             width = None
-            # Convert the BGR image to RGB before processing.
             results = face_mesh.process(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
 
-            # Print and draw face mesh landmarks on the image.
             if not results.multi_face_landmarks:
                 continue
             annotated_image = image.copy()
@@ -229,18 +208,13 @@ def mark_mesh(image_files, out_dir):
                 hull = ConvexHull(points)
                 volume = hull.volume
                 area = hull.area
-                # height, width = get_distances(points)
-                # drawSimpl(hull, points)
                 drawXYZ(x, y, z)
-            #print(volume, area, height, width, height / width)
             cv2.imwrite(f'{out_dir}/' + str(idx) + '.png', annotated_image)
 
 
 def compare():
     origins = [ALL_DIR + "/" + f for f in listdir(ALL_DIR) if isfile(join(ALL_DIR, f))]
     fakes = [ALL_RES + "/" + f for f in listdir(ALL_RES) if isfile(join(ALL_RES, f))]
-    # mark(origins, "all_to_all_matched")
-    # mark(fakes, "all_to_all_res_matched")
     mark_mesh(origins, "mesh")
     mark_mesh(fakes, "mesh_res")
 
@@ -268,10 +242,8 @@ def calculate_metrics(image_files, out: str, is_fake=False):
             height = None
             width = None
             data_dist = []
-            # Convert the BGR image to RGB before processing.
             results = face_mesh.process(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
 
-            # Print and draw face mesh landmarks on the image.
             if not results.multi_face_landmarks:
                 continue
             annotated_image = image.copy()
@@ -320,7 +292,6 @@ def calculate_metrics(image_files, out: str, is_fake=False):
     columns = columns + column_labels
     df = pd.DataFrame(data_mas, columns=columns)
     df.to_csv(out)
-    # print(volume, area, height, width, height / width, points)
 
 
 def get_all_files(path):
@@ -340,7 +311,7 @@ def get_x_new(X):
         return X_new
 
     X_new = pd.DataFrame()
-    column_labels = [str(i) for i in range(478)]  # 478
+    column_labels = [str(i) for i in range(478)]
     for column_name in tqdm(column_labels):
         x = []
         y = []
@@ -366,7 +337,7 @@ def get_x_new_2(X):
         return X_new
 
     X_new = pd.DataFrame()
-    column_labels = [str(i) for i in range(478)]  # 478
+    column_labels = [str(i) for i in range(478)]
     for column_name in tqdm(column_labels):
         x = []
         y = []
@@ -406,7 +377,7 @@ def train_points(X, y, max_iter=10000, eta0=0.1, early_stopping=False, alpha=0.0
         for i in range(len(coeffs) // 3):
             coef_res.append(abs(coeffs[3 * i]) + abs(coeffs[3 * i + 1]) + abs(coeffs[3 * i + 2]))
 
-        with open("coeffs_points", "wb") as fp:  # Pickling
+        with open("coeffs_points", "wb") as fp:
             pickle.dump(coef_res, fp)
 
         print(all, fakes)
@@ -421,10 +392,6 @@ def train_points(X, y, max_iter=10000, eta0=0.1, early_stopping=False, alpha=0.0
 
 
 def train_metrics(X, y, max_iter=10000, eta0=0.1, early_stopping=False, alpha=0.0001, penalty=None, show_coefs=False):
-    # scaler = StandardScaler()
-    # scaler.fit(X)
-    # X = scaler.transform(X)
-
     X_new = (X - X.mean()) / X.std()
 
     X_train, X_test, y_train, y_test = train_test_split(X_new, y, test_size=0.3, random_state=42)
@@ -479,12 +446,11 @@ def hyper_params_points(checkpoint=None, best_points = False):
     data = []
 
     if checkpoint in max_iters:
-        # max_iters.remove(checkpoint)
         data = pd.read_csv(f'res_points_{checkpoint}.csv')
         data = clear_unnamed(data)
         data = data.values.tolist()
 
-    with open("coeffs_points_best", "rb") as fp:  # Pickling
+    with open("coeffs_points_best", "rb") as fp:
         coeffs_best = pickle.load(fp)
         str_coeffs_best = map(str, coeffs_best)
         print(coeffs_best)
@@ -524,24 +490,14 @@ def hyper_params_points_2(checkpoint=None, best_points=False):
     data = []
 
     if checkpoint in max_iters:
-        # max_iters.remove(checkpoint)
         data = pd.read_csv(f'res_points_{checkpoint}_2.csv')
         data = clear_unnamed(data)
         data = data.values.tolist()
-
-    # with open("coeffs_points_best_2", "rb") as fp:  # Pickling
-    #     coeffs_best = pickle.load(fp)
-    #     str_coeffs_best = map(str, coeffs_best)
-    #     print(coeffs_best)
 
     df = pd.read_csv("celeba_dataset_2.csv")
     print(df.shape)
     X = df.loc[:, df.columns != 'is_fake']
     X = X.loc[:, '0':'477']
-    # if not best_points:
-    #     X = X.loc[:, '0':'477']
-    # else:
-    #     X = X.loc[:, str_coeffs_best]
     X = get_x_new_2(X)
     y = df['is_fake']
 
@@ -573,24 +529,14 @@ def hyper_params_all_2(checkpoint=None, best_points=False):
     data = []
 
     if checkpoint in max_iters:
-        # max_iters.remove(checkpoint)
         data = pd.read_csv(f'res_points_{checkpoint}_all_2.csv')
         data = clear_unnamed(data)
         data = data.values.tolist()
-
-    # with open("coeffs_points_best_2", "rb") as fp:  # Pickling
-    #     coeffs_best = pickle.load(fp)
-    #     str_coeffs_best = map(str, coeffs_best)
-    #     print(coeffs_best)
 
     df = pd.read_csv("celeba_dataset_2.csv")
     print(df.shape)
     X = df.loc[:, df.columns != 'is_fake']
     X = X.loc[:, '0':'477']
-    # if not best_points:
-    #     X = X.loc[:, '0':'477']
-    # else:
-    #     X = X.loc[:, str_coeffs_best]
     X = get_x_new_2(X)
     X = pd.concat([X, df.loc[:, 'face_k':'area']], axis=1)
     y = df['is_fake']
@@ -622,7 +568,6 @@ def hyper_params_metrics(checkpoint=None):
     data = []
 
     if checkpoint in max_iters:
-        # max_iters.remove(checkpoint)
         data = pd.read_csv(f'res_metrics_{checkpoint}.csv')
         data = clear_unnamed(data)
         data = data.values.tolist()
@@ -658,7 +603,6 @@ def hyper_params_metrics_2(checkpoint=None):
     data = []
 
     if checkpoint in max_iters:
-        # max_iters.remove(checkpoint)
         data = pd.read_csv(f'res_metrics_{checkpoint}_2.csv')
         data = clear_unnamed(data)
         data = data.values.tolist()
@@ -689,8 +633,6 @@ def draw_points():
     X = X.loc[:, '0':'477']
     X = get_x_new(X)
     y = df['is_fake']
-    # accuracy, f1, fakes = train_points(X, y, max_iter=1000, eta0=1, early_stopping=False, alpha=1e-6,
-    #                                    penalty='elasticnet', show_coefs=True)
     accuracy, f1, fakes = train_points(X, y, max_iter=1000, eta0=0.01, early_stopping=False, alpha=0.01,
                                        penalty=None, show_coefs=True)
     mark_mesh(["D:\\FaceSwap\\test\\3_to_1.jpg"], "test_out")
@@ -767,7 +709,7 @@ def get_best_features_points():
         if coeffs[i] > 0.3:
             indexes.append(i)
 
-    with open("coeffs_points_best", "wb") as fp:  # Pickling
+    with open("coeffs_points_best", "wb") as fp:
         pickle.dump(indexes, fp)
 
 
@@ -797,8 +739,7 @@ def get_x(X):
         return X_new
 
     X_new = pd.DataFrame()
-    column_labels = [str(i) for i in range(478)]  # 478
-    #for column_name in tqdm(column_labels):
+    column_labels = [str(i) for i in range(478)]
     for column_name in column_labels:
         x = []
         y = []
@@ -813,7 +754,6 @@ def get_x(X):
         X_new[column_name + "y"] = y
         X_new[column_name + "z"] = z
 
-    #X_new.to_csv(file)
     return X_new
 
 def hyper_params_all(path, name=None):
@@ -833,7 +773,6 @@ def hyper_params_all(path, name=None):
 
     X = get_x(X)
     X = pd.concat([X, df.loc[:, 'face_k':'area']], axis=1)
-    #X = pd.concat([X, df.loc[:, 'lbp':'hog']], axis=1)
     y = df['is_fake']
 
     print(X.shape, y.shape)
@@ -955,7 +894,7 @@ def train_forest(X, y, depth, save = False, name = "model.pth"):
         for i in range(len(coeffs) // 3):
             coef_res.append(abs(coeffs[3 * i]) + abs(coeffs[3 * i + 1]) + abs(coeffs[3 * i + 2]))
 
-        with open("coeffs_points", "wb") as fp:  # Pickling
+        with open("coeffs_points", "wb") as fp:
             pickle.dump(coef_res, fp)
 
         model_filename = f'models_to_test/{name}.pkl'
@@ -968,34 +907,28 @@ def train_forest(X, y, depth, save = False, name = "model.pth"):
 def train_catboost(X, y, depth, save=False, name="model_catboost.pth"):
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
 
-    # Инициализация модели CatBoost
     model = CatBoostClassifier(
         depth=depth,
         random_state=42,
-        verbose=0,  # Убираем вывод обучения
+        verbose=0,
         loss_function='Logloss'
     )
 
-    # Обучение модели
     model.fit(X_train, y_train)
-
-    # Оценка модели
     print(model.score(X_test, y_test))
 
-    # Получение важности признаков
     feature_importances = model.get_feature_importance()
     print(feature_importances)
 
     y_pred = model.predict(X_test)
     accuracy = accuracy_score(y_test, y_pred)
     f1 = f1_score(y_test, y_pred)
-    fakes = sum(y_pred)  # Более компактный способ подсчета
+    fakes = sum(y_pred)
 
     if save:
         coeffs = feature_importances
         print(coeffs)
 
-        # Аналогичная обработка коэффициентов, как в исходной функции
         coef_res = []
         for i in range(len(coeffs) // 3):
             coef_res.append(abs(coeffs[3 * i]) + abs(coeffs[3 * i + 1]) + abs(coeffs[3 * i + 2]))
@@ -1004,7 +937,6 @@ def train_catboost(X, y, depth, save=False, name="model_catboost.pth"):
             pickle.dump(coef_res, fp)
 
         model_filename = f'models_to_test/{name}.cbm'
-        # CatBoost имеет свой метод для сохранения
         model.save_model(model_filename)
         print(f"Модель CatBoost сохранена в файл {model_filename}")
 
@@ -1058,7 +990,6 @@ def hyper_forest(path, name=None):
 
     df = pd.DataFrame(data, columns=columns)
     index = path.split('/')[-1].split('.')[0]
-    # os.remove('tmp_my.csv')
     df.to_csv(f'C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\logs\\forest_all_2.csv')
 
 def train_KNN(X, y, n_neighbors):
@@ -1066,7 +997,6 @@ def train_KNN(X, y, n_neighbors):
     clf = KNeighborsClassifier(n_neighbors=n_neighbors)
     clf.fit(X_train, y_train)
     print(clf.score(X_test, y_test))
-    #print(clf.feature_importances_)
     y_pred = clf.predict(X_test)
     accuracy = accuracy_score(y_test, y_pred)
     f1 = f1_score(y_test, y_pred)
@@ -1097,7 +1027,6 @@ def hyper_KNN(path, name=None):
 
     df = pd.DataFrame(data, columns=columns)
     index = path.split('/')[-1].split('.')[0]
-    # os.remove('tmp_my.csv')
     df.to_csv(f'C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\logs\\KNN_all.csv')
 
 
@@ -1106,7 +1035,6 @@ def train_SVM(X, y):
     clf = svm.SVC(random_state=0)
     clf.fit(X_train, y_train)
     print(clf.score(X_test, y_test))
-    #print(clf.feature_importances_)
     y_pred = clf.predict(X_test)
     accuracy = accuracy_score(y_test, y_pred)
     f1 = f1_score(y_test, y_pred)
@@ -1260,14 +1188,14 @@ def random_forest_TF_SF_extra(path, depth = 20, is_save=False, name="model.pth")
 
 def catboost_EF_extra(path, save=False, name="model.pth"):
     df = pd.read_csv(path)
-    print(df.shape) #49
-    X = df.loc[:, 'face_k':'area'] #12
-    X = pd.concat([X, df.loc[:, 'eye_distance':'eye_slant_angle']], axis=1) #13
-    X = pd.concat([X, df.loc[:, 'left_eye_aspect_ratio':'avg_eye_aspect_ratio']], axis=1) #12
-    X = pd.concat([X, df.loc[:, 'eye_reflection_ratio_low':'eye_reflection_ratio_high']], axis=1) #3
-    X = pd.concat([X, df.loc[:, 'hair_texture_std':'hair_contrast']], axis=1) #11
-    X = X.drop('hair_color_std', axis=1) #1
-    X = X.drop('hair_color_mean', axis=1) #1
+    print(df.shape)
+    X = df.loc[:, 'face_k':'area']
+    X = pd.concat([X, df.loc[:, 'eye_distance':'eye_slant_angle']], axis=1)
+    X = pd.concat([X, df.loc[:, 'left_eye_aspect_ratio':'avg_eye_aspect_ratio']], axis=1)
+    X = pd.concat([X, df.loc[:, 'eye_reflection_ratio_low':'eye_reflection_ratio_high']], axis=1)
+    X = pd.concat([X, df.loc[:, 'hair_texture_std':'hair_contrast']], axis=1)
+    X = X.drop('hair_color_std', axis=1)
+    X = X.drop('hair_color_mean', axis=1)
 
     y = df['is_fake']
     accuracy, f1, fakes = train_catboost(X, y, 6, save, name)
@@ -1277,7 +1205,7 @@ def catboost_FL(path, save=False, name="model.pth"):
     df = pd.read_csv(path)
     print(df.shape)
     X = df.loc[:, df.columns != 'is_fake']
-    X = X.loc[:, '0':'477'] #478
+    X = X.loc[:, '0':'477']
 
     X = get_x(X)
     y = df['is_fake']
@@ -1287,7 +1215,7 @@ def catboost_FL(path, save=False, name="model.pth"):
 def catboost_LBP(path, save=False, name="model.pth"):
     df = pd.read_csv(path)
     print(df.shape)
-    X = df.loc[:, 'hist_0':'hist_25'] #26
+    X = df.loc[:, 'hist_0':'hist_25']
     y = df['is_fake']
     accuracy, f1, fakes = train_catboost(X, y, 6, save, name)
     print(accuracy, f1, fakes)
@@ -1295,11 +1223,11 @@ def catboost_LBP(path, save=False, name="model.pth"):
 def catboost_TF_SF_extra(path, is_save=False, name="model.pth"):
     df = pd.read_csv(path)
     print(df.shape)
-    X = df.loc[:, 'mean_intensity':'median_intensity'] #3
-    X = pd.concat([X, df.loc[:, 'contrast':'correlation']], axis=1) #4
-    X = pd.concat([X, df.loc[:, 'skin_tone_std':'edge_density']], axis=1) #12
-    X = pd.concat([X, df.loc[:, 'dct_std':'fft_high_freq_energy']], axis=1) #15
-    X = pd.concat([X, df.loc[:, 'avg_face_depth':'depth_ratio']], axis=1) #13
+    X = df.loc[:, 'mean_intensity':'median_intensity']
+    X = pd.concat([X, df.loc[:, 'contrast':'correlation']], axis=1)
+    X = pd.concat([X, df.loc[:, 'skin_tone_std':'edge_density']], axis=1)
+    X = pd.concat([X, df.loc[:, 'dct_std':'fft_high_freq_energy']], axis=1)
+    X = pd.concat([X, df.loc[:, 'avg_face_depth':'depth_ratio']], axis=1)
 
     y = df['is_fake']
     accuracy, f1, fakes = train_catboost(X, y, 6, is_save, name)
@@ -1307,38 +1235,9 @@ def catboost_TF_SF_extra(path, is_save=False, name="model.pth"):
     return accuracy, f1, fakes
 
 if __name__ == '__main__':
-    # catboost_EF_extra("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\train_aug.csv", True, "catboost_ef")
-    # catboost_FL("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\train_aug.csv", True, "catboost_fl")
-    # catboost_LBP("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\train_aug.csv", True, "catboost_lbp")
-    # catboost_TF_SF_extra("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\train_aug.csv",True, "catboost_tf_sf")
-
     path = "C:/Users/79101/Documents/Dataset/dataset_2000_3/df40_join_train_aug.csv"
 
     catboost_EF_extra(path, True, "catboost_ef")
     catboost_FL(path, True, "catboost_fl")
     catboost_LBP(path, True, "catboost_lbp")
     catboost_TF_SF_extra(path,True, "catboost_tf_sf")
-
-    #random_forest_EF_extra("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\train.csv", True, "random_forest_ef")
-    #random_forest_FL("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\train.csv", True, "random_forest_fl")
-    #random_forest_LBP("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\train.csv", True, "random_forest_lbp")
-    #random_forest_TF_SF_extra("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\train.csv", 20,True, "random_forest_tf_sf")
-
-    #os.remove('tmp_my.csv')
-    #find_best_FL_EF_LBP_TF_SF()
-    #random_forest_EF("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv", is_save=False)
-    #random_forest_all("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv", is_save=False)
-    #random_forest_EF_FL_LBP_TF_SF("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv", is_save=False)
-    #random_forest_EF_FL_LBP_TF_SF("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv", 22)
-    #draw_points_new("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\segmind_orig.csv")
-    #random_forest_FL_LBP_all()
-    #hyper_params_all("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv", "try_1")
-    #random_forest("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv")
-    #random_forest_FL_all()
-    #hyper_forest("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv")
-    #hyper_log_reg("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv")
-    #hyper_KNN("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv")
-    #hyper_SVM("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\all.csv")
-    # hyper_forest("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\roop_orig.csv")
-    # hyper_forest("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\github_orig.csv")
-    # hyper_forest("C:\\Users\\79101\\Documents\\Dataset\\dataset_2000_3\\segmind_orig.csv")

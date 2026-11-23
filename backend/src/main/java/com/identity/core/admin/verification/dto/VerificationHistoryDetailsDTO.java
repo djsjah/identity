@@ -10,6 +10,7 @@ public record VerificationHistoryDetailsDTO(
         ImageDTO image,
         VerificationUserDTO user,
         UserSnapshot userAtVerification,
+        String modelVersion,
         LocalDateTime verificationDate,
         String result
 ) {

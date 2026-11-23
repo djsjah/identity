@@ -8,6 +8,7 @@ public record VerificationHistoryDTO(
         String id,
         ImageDTO image,
         VerificationUserDTO user,
+        String modelVersion,
         LocalDateTime verificationDate,
         String result
 ) { }

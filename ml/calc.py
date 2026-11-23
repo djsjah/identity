@@ -92,25 +92,15 @@ def get_distances(points):
 
 
 def extract_statistical_features(image):
-    # Преобразуем изображение в оттенки серого
     gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
-    # Вычисляем гистограмму интенсивностей
     hist = cv2.calcHist([gray_image], [0], None, [256], [0, 256])
-
-    # Нормализуем гистограмму
     hist /= hist.sum()
 
-    # Вычисляем среднее значение интенсивности
     mean_intensity = np.mean(gray_image)
-
-    # Вычисляем стандартное отклонение интенсивности
     std_intensity = np.std(gray_image)
-
-    # Вычисляем медиану интенсивности
     median_intensity = np.median(gray_image)
 
-    # Возвращаем все признаки в виде словаря
     return {
         'histogram': hist,
         'mean_intensity': mean_intensity,
@@ -120,16 +110,11 @@ def extract_statistical_features(image):
 
 
 def extract_glcm_features(image, distances=[1], angles=[0, np.pi / 4, np.pi / 2, 3 * np.pi / 4]):
-    # Преобразуем изображение в оттенки серого
     gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-
-    # Преобразуем изображение в 8-битный формат
     gray_image = img_as_ubyte(gray_image)
 
-    # Вычисляем GLCM (Gray-Level Co-occurrence Matrix)
     glcm = graycomatrix(gray_image, distances=distances, angles=angles, levels=256, symmetric=True, normed=True)
 
-    # Извлекаем свойства GLCM (контраст, энергия, однородность, корреляция)
     contrast = graycoprops(glcm, 'contrast').mean()
     energy = graycoprops(glcm, 'energy').mean()
     homogeneity = graycoprops(glcm, 'homogeneity').mean()
@@ -143,21 +128,14 @@ def extract_glcm_features(image, distances=[1], angles=[0, np.pi / 4, np.pi / 2,
     }
 
 def transform_feature_arr(feature_arr):
-    # Создаем словарь для хранения результата
     result = {}
-
-    # Проверяем, что список не пустой
     if not feature_arr:
         return result
 
-    # Получаем список всех ключей (признаков) из первого словаря
     keys = feature_arr[0].keys()
-
-    # Инициализируем словарь с пустыми списками для каждого ключа
     for key in keys:
         result[key] = []
 
-    # Заполняем списки значениями из каждого словаря
     for item in feature_arr:
         for key in keys:
             result[key].append(item[key])
@@ -182,10 +160,8 @@ def calculate_metrics(image_files, out: str, is_fake=False):
             height = None
             width = None
             data_dist = []
-            # Convert the BGR image to RGB before processing.
             results = face_mesh.process(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
 
-            # Print and draw face mesh landmarks on the image.
             if not results.multi_face_landmarks:
                 continue
             annotated_image = image.copy()
@@ -219,7 +195,6 @@ def calculate_metrics(image_files, out: str, is_fake=False):
                 area = hull.area
                 data_dist = get_distances(points)
 
-            #lbp
             gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
             image_ndarray = np.asarray(gray_image)
             img = image_ndarray
@@ -228,24 +203,9 @@ def calculate_metrics(image_files, out: str, is_fake=False):
             hist = hist.astype("float")
             hist /= (hist.sum() + 1e-6)
 
-            #statistical
             stat_dict = extract_statistical_features(image)
 
-            #texture
             texture_dict = extract_glcm_features(image)
-
-            #hog
-            #image_array = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-            #image_ndarray = np.asarray(image_array)
-            # fd, hog_image = hog(
-            #     image_ndarray,
-            #     orientations=8,
-            #     pixels_per_cell=(16, 16),
-            #     cells_per_block=(1, 1),
-            #     visualize=True,
-            #     channel_axis=-1,
-            # )
-            # print(hog_image.shape)
 
             data = data_dist
             data.append(volume)
@@ -294,7 +254,6 @@ def calculate_metrics(image_files, out: str, is_fake=False):
     columns = columns + hist_labels + column_labels
     df = pd.DataFrame(data_mas, columns=columns)
     df.to_csv(out)
-    # print(volume, area, height, width, height / width, points)
 
 
 def calculate_metrics_one(image_file):
@@ -315,12 +274,10 @@ def calculate_metrics_one(image_file):
         height = None
         width = None
         data_dist = []
-        # Convert the BGR image to RGB before processing.
         results = face_mesh.process(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
 
-        # Print and draw face mesh landmarks on the image.
         if not results.multi_face_landmarks:
-            return []
+            raise ValueError("No face found")
 
         annotated_image = image.copy()
         for face_landmarks in results.multi_face_landmarks:
@@ -353,7 +310,6 @@ def calculate_metrics_one(image_file):
             area = hull.area
             data_dist = get_distances(points)
 
-        #lbp
         gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         image_ndarray = np.asarray(gray_image)
         img = image_ndarray
@@ -362,24 +318,9 @@ def calculate_metrics_one(image_file):
         hist = hist.astype("float")
         hist /= (hist.sum() + 1e-6)
 
-        #statistical
         stat_dict = extract_statistical_features(image)
 
-        #texture
         texture_dict = extract_glcm_features(image)
-
-        #hog
-        #image_array = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        #image_ndarray = np.asarray(image_array)
-        # fd, hog_image = hog(
-        #     image_ndarray,
-        #     orientations=8,
-        #     pixels_per_cell=(16, 16),
-        #     cells_per_block=(1, 1),
-        #     visualize=True,
-        #     channel_axis=-1,
-        # )
-        # print(hog_image.shape)
 
         data = data_dist
         data.append(volume)
@@ -475,7 +416,7 @@ def get_x_new_2(X):
         return X_new
 
     X_new = pd.DataFrame()
-    column_labels = [str(i) for i in range(478)]  # 478
+    column_labels = [str(i) for i in range(478)]
     for column_name in tqdm(column_labels):
         x = []
         y = []
@@ -498,4 +439,3 @@ def join_csv(csv1, csv2, res):
     df_merged = pd.concat([df1, df2], ignore_index=True)
     df_merged = clear_unnamed(df_merged)
     df_merged.to_csv(res)
-

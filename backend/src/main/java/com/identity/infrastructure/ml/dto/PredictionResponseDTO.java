@@ -2,6 +2,8 @@ package com.identity.infrastructure.ml.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import com.identity.core.model.version.dto.ModelVersionDTO;
+
 public record PredictionResponseDTO(
         @JsonProperty(value = "class", required = true)
         Integer predictedClass,
@@ -13,5 +15,8 @@ public record PredictionResponseDTO(
         String classDescription,
 
         @JsonProperty(value = "image_name", required = true)
-        String imageName
+        String imageName,
+
+        @JsonProperty(value = "model_version", required = true)
+        ModelVersionDTO modelVersion
 ) { }
