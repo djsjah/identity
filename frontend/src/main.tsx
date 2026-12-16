@@ -5,6 +5,8 @@ import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { Landing } from "./pages/Landing/Landing.tsx";
 import { ResultPage } from "./pages/Result/Result.tsx";
+import { ReportsPage } from "./pages/Reports/Reports.tsx";
+import { AdminLoginPage } from "./pages/AdminLogin/AdminLogin.tsx";
 import { ProtectedRoute } from "./components/ProtectedRoute/ProtectedRoute.tsx";
 import { AuthModal } from "./components/AuthModal/AuthModal.tsx";
 import { SettingsModal } from "./components/SettingsModal/SettingsModal.tsx";
@@ -21,6 +23,7 @@ const AppLayout = observer(() => {
   return (
     <>
       <Outlet />
+
       {authStore.authModalMode && (
         <AuthModal
           key={authStore.authModalMode}
@@ -28,6 +31,7 @@ const AppLayout = observer(() => {
           onClose={() => authStore.setAuthModalMode(null)}
         />
       )}
+
       {authStore.settingsModalOpen && authStore.isAuthenticated && (
         <SettingsModal onClose={() => authStore.setSettingsModalOpen(false)} />
       )}
@@ -45,6 +49,18 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <ResultPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/admin/login",
+        element: <AdminLoginPage />,
+      },
+      {
+        path: "/reports",
+        element: (
+          <ProtectedRoute requiredRole="ADMIN">
+            <ReportsPage />
           </ProtectedRoute>
         ),
       },

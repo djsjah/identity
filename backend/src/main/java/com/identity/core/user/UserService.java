@@ -1,7 +1,5 @@
 package com.identity.core.user;
 
-import java.util.Locale;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -10,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.identity.app.logging.LogExecutionTime;
+import com.identity.app.utils.EmailUtils;
 import com.identity.core.user.dto.ChangeEmailRequestDTO;
 import com.identity.core.user.version.UserVersionChangeReason;
 import com.identity.core.user.version.UserVersionService;
@@ -31,7 +30,7 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
         }
 
-        String normalizedEmail = normalizeEmail(email);
+        String normalizedEmail = EmailUtils.normalize(email);
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
@@ -57,7 +56,7 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid current password");
         }
 
-        String newEmail = normalizeEmail(request.email());
+        String newEmail = EmailUtils.normalize(request.email());
         if (user.getEmail().equalsIgnoreCase(newEmail)) return;
 
         if (userRepository.existsByEmailIgnoreCase(newEmail)) {
@@ -76,6 +75,4 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(password));
         return user;
     }
-
-    private String normalizeEmail(String email) { return email.strip().toLowerCase(Locale.ROOT); }
 }

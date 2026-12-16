@@ -6,7 +6,10 @@ spring:
     name: identity-backend
 
   config:
-    import: "file:./.env[.properties]"
+    import:
+      - "file:./.env[.properties]"
+      - "classpath:mcp/instructions.yml"
+      - "classpath:knowledge/knowledge-base.yml"
 
   jackson:
     deserialization:
@@ -60,6 +63,13 @@ springdoc:
 app:
   public-url: ${APP_PUBLIC_URL}
 
+  admin:
+    user:
+      initialization-enabled: ${ADMIN_USER_INITIALIZATION_ENABLED:false}
+      username: ${ADMIN_USER_USERNAME:}
+      email: ${ADMIN_USER_EMAIL:}
+      password: ${ADMIN_USER_PASSWORD:}
+
   api-response:
     success-message: Success
 
@@ -73,6 +83,14 @@ app:
 
   monitoring:
     provider: micrometer
+
+  reporting:
+    provider: jasperreports
+    max-period-days: 31
+    max-rows: 10000
+
+    jasper:
+      verification-history-template: classpath:reports/verification-history.jrxml
 
   ml:
     predict-url: ${ML_PREDICT_URL}
@@ -114,6 +132,18 @@ app:
       api-call-timeout: 15s
       api-call-attempt-timeout: 5s
       max-object-size: 5MB
+
+  mcp:
+    name: identity-mcp-server
+    version: 1.0.0
+    user-endpoint: /mcp
+    admin-endpoint: /mcp/admin
+    max-request-size: 32KB
+    request-timeout: 30s
+    max-recent-verifications: 50
+    max-summary-period-days: 31
+    max-query-length: 256
+    max-knowledge-results: 4
 
 management:
   endpoints:

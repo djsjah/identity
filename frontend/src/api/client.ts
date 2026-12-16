@@ -75,10 +75,10 @@ const csrfHeaders = async (signal?: AbortSignal): Promise<Headers> => {
   return new Headers({ "X-XSRF-TOKEN": data.token });
 };
 
-export const apiRequest = async <T>(
+export const apiRequestRaw = async (
   path: string,
   options: RequestInit = {},
-): Promise<T> => {
+): Promise<Response> => {
   const method = (options.method || "GET").toUpperCase();
   const headers = new Headers(options.headers);
 
@@ -96,10 +96,17 @@ export const apiRequest = async <T>(
     redirect: "error",
   });
 
-  const body = await readBody(response);
   if (!response.ok) {
+    const body = await readBody(response);
     throw new ApiError(response.status, getErrorMessage(body, response.status));
   }
 
-  return body as T;
+  return response;
+};
+
+export const apiRequest = async <T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> => {
+  return (await readBody(await apiRequestRaw(path, options))) as T;
 };

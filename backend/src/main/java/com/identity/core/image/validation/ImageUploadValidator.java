@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
 import org.springframework.boot.autoconfigure.web.servlet.MultipartProperties;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,8 +20,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 @RequiredArgsConstructor
 public class ImageUploadValidator {
-    private static final long MAX_PIXELS = 25_000_000L;
-
     private final Tika tika = new Tika();
     private final MultipartProperties multipartProperties;
 
@@ -36,15 +33,14 @@ public class ImageUploadValidator {
 
         byte[] content = readContent(file);
         String contentType = tika.detect(content);
+        String extension = ImageUploadConstraints.extensionFor(contentType);
 
-        String extension = switch (contentType) {
-            case MediaType.IMAGE_JPEG_VALUE -> ".jpg";
-            case MediaType.IMAGE_PNG_VALUE -> ".png";
-            default -> throw new ResponseStatusException(
+        if (extension == null) {
+            throw new ResponseStatusException(
                     HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                     "Only JPEG and PNG images are supported"
             );
-        };
+        }
 
         validateDimensions(content);
         return new ImageUploadData(contentType, extension, content);
@@ -62,8 +58,9 @@ public class ImageUploadValidator {
     private static void validateDimensions(byte[] content) {
         try (ImageInputStream imageInputStream = new MemoryCacheImageInputStream(new ByteArrayInputStream(content))) {
             Iterator<ImageReader> imageReaderIterator = ImageIO.getImageReaders(imageInputStream);
-
-            if (!imageReaderIterator.hasNext()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid image content");
+            if (!imageReaderIterator.hasNext()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid image content");
+            }
 
             ImageReader imageReader = imageReaderIterator.next();
             try {
@@ -71,7 +68,7 @@ public class ImageUploadValidator {
                 int width = imageReader.getWidth(0);
                 int height = imageReader.getHeight(0);
 
-                if (width <= 0 || height <= 0 || (long) width * height > MAX_PIXELS) {
+                if (width <= 0 || height <= 0 || (long) width * height > ImageUploadConstraints.MAX_PIXELS) {
                     throw new ResponseStatusException(
                             HttpStatus.BAD_REQUEST,
                             "Image dimensions exceed the allowed limit"
@@ -81,7 +78,6 @@ public class ImageUploadValidator {
             finally {
                 imageReader.dispose();
             }
-
         }
         catch (IOException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or corrupted image", ex);

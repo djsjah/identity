@@ -11,14 +11,14 @@ import com.identity.app.api.dto.SliceResponseDTO;
 import com.identity.core.admin.verification.dto.VerificationHistoryDTO;
 import com.identity.core.admin.verification.dto.VerificationHistoryDetailsDTO;
 import com.identity.core.admin.verification.dto.VerificationUserDTO;
-import com.identity.core.admin.image.ImageMapper;
+import com.identity.core.admin.image.AdminImageMapper;
 import com.identity.persistence.verification.history.VerificationHistory;
 import com.identity.persistence.user.version.UserVersion;
 
 @Component
 @RequiredArgsConstructor
 public class VerificationHistoryMapper {
-    private final ImageMapper imageMapper;
+    private final AdminImageMapper imageMapper;
 
     public VerificationHistoryDTO toDTO(VerificationHistory history) {
         return new VerificationHistoryDTO(

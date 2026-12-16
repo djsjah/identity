@@ -12,6 +12,11 @@
   z-index: 1000;
   animation: fadeSlideDown 0.3s ease forwards;
 
+  .logo {
+    display: flex;
+    flex-shrink: 0;
+  }
+
   .welcome {
     color: #0f2027;
     display: block;
@@ -20,9 +25,13 @@
 
   .actions {
     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 1rem;
 
-    button {
+    button,
+    .reports {
       background: none;
       border: 1px solid #0f2027;
       padding: 0.5rem 1rem;
@@ -36,35 +45,15 @@
         color: white;
       }
     }
-  }
-}
 
-@keyframes fadeSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 768px) {
-  .actions {
-    font-size: 1rem;
-    padding: 0.9rem 2rem;
-
-    .welcome {
-      display: none;
+    .reports {
+      color: #0f2027;
+      text-decoration: none;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: normal;
     }
-  }
-}
-.Header {
-  .actions {
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-end;
 
     .actionError {
       color: #a21414;
@@ -74,6 +63,44 @@
     button:disabled {
       opacity: 0.6;
       cursor: wait;
+    }
+  }
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .Header {
+    padding: 0.9rem 1rem;
+    gap: 0.75rem;
+
+    .logoSvg {
+      width: 120px;
+      height: auto;
+    }
+
+    .actions {
+      font-size: 1rem;
+      gap: 0.5rem;
+
+      .welcome {
+        display: none;
+      }
+
+      button,
+      .reports {
+        padding: 0.4rem 0.6rem;
+      }
     }
   }
 }

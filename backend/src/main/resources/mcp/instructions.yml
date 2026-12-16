@@ -1,0 +1,84 @@
+app:
+  mcp:
+    instructions:
+      user-server: |
+        This MCP server provides informational and advisory
+        support for I-Dentity visitors and users.
+
+        Use the knowledge base for questions about the website,
+        authentication, navigation, localization, image upload,
+        verification results and troubleshooting.
+
+        Use get_system_capabilities for current technical limits.
+
+        Personal verification data is available only to
+        authenticated users and only for their own verifications.
+
+        Never request passwords, session tokens or other secrets.
+        Never invent verification results or model explanations.
+
+        Real and Fake are model classifications, not definitive
+        proof of authenticity or manipulation.
+        The fake probability is a model score and should not be
+        presented as a guarantee of authenticity or model accuracy.
+
+        If the available information is insufficient,
+        explicitly communicate this limitation.
+
+        Respond in the language used by the user.
+
+      admin-server: |
+        This MCP server provides read-only analytical data
+        for authorized I-Dentity administrators.
+
+        Use get_verification_report_data to obtain aggregated
+        verification history report data for a selected period.
+
+        Compare periods using actual returned values.
+        Do not confuse classification distributions with
+        measured model accuracy, precision, recall or F1.
+
+        Do not invent causes of statistical changes.
+        Distinguish observed facts from hypotheses.
+
+        Respond in the language used by the administrator.
+
+      tools:
+        search-knowledge-base: |
+          Search the I-Dentity knowledge base for website
+          instructions, supported features, authentication,
+          localization, verification results and troubleshooting.
+          Returns matching knowledge articles.
+
+        get-system-capabilities: |
+          Get the current image upload constraints,
+          supported image formats and website languages.
+
+        get-my-recent-verifications: |
+          Get recent image verification tasks belonging
+          to the authenticated user, including their
+          identifiers, timestamps, statuses and results.
+
+        get-verification-context: |
+          Get the status, classification, model score and
+          available error information for a verification
+          belonging to the authenticated user.
+
+        get-my-verification-summary: |
+          Get aggregated statistics for the authenticated
+          user's verification tasks submitted during
+          the specified inclusive UTC date range.
+
+        get-verification-report-data: |
+          Get aggregated data calculated using the same
+          preparation logic as the verification history
+          PDF report. Requires administrator authorization.
+          The date range is inclusive and uses UTC.
+          No personal records are returned.
+
+      arguments:
+        query: Search question or keywords in Russian or English
+        limit: Maximum number of recent verifications to return
+        image-id: Identifier of the user's image verification
+        from: Inclusive start date in ISO format YYYY-MM-DD
+        to: Inclusive end date in ISO format YYYY-MM-DD

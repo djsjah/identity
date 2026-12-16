@@ -9,11 +9,13 @@ import { useTranslation } from "react-i18next";
 
 type HeaderProps = {
   alwaysVisible: boolean;
+  showHomeLink?: boolean;
   dependencyBlock?: RefObject<HTMLElement | null>;
 };
 
 export const Header = observer(function Header({
   alwaysVisible,
+  showHomeLink = true,
   dependencyBlock,
 }: HeaderProps) {
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
@@ -21,6 +23,8 @@ export const Header = observer(function Header({
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  const isAdmin = authStore.user?.role === "ADMIN";
 
   useEffect(() => {
     if (alwaysVisible) return;
@@ -33,6 +37,7 @@ export const Header = observer(function Header({
     const frame = window.requestAnimationFrame(handleScroll);
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll);
+
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", handleScroll);
@@ -42,12 +47,16 @@ export const Header = observer(function Header({
 
   const logOut = async () => {
     if (loggingOut) return;
+
+    const redirectPath = isAdmin ? "/admin/login" : "/";
+
     setLoggingOut(true);
     setError("");
+
     try {
       await authStore.logout();
       validationStore.reset();
-      navigate("/");
+      navigate(redirectPath, { replace: true });
     } catch (error) {
       setError(error instanceof Error ? error.message : t("Auth.signOutError"));
     } finally {
@@ -55,20 +64,35 @@ export const Header = observer(function Header({
     }
   };
 
-  if (!alwaysVisible && !scrolledPastHero) return null;
+  if (!alwaysVisible && !scrolledPastHero && !isAdmin) return null;
 
   return (
     <header className={css.Header}>
-      <Link className={css.logo} to="/" aria-label="I-Dentity">
-        <Logo className={css.logoSvg} />
-      </Link>
+      {showHomeLink ? (
+        <Link className={css.logo} to="/" aria-label="I-Dentity">
+          <Logo className={css.logoSvg} />
+        </Link>
+      ) : (
+        <span className={css.logo}>
+          <Logo className={css.logoSvg} />
+        </span>
+      )}
+
       <div className={css.actions}>
         {authStore.isAuthenticated ? (
           <>
             <span className={css.welcome}>{t("Header.loggedIn")}</span>
+
+            {isAdmin && (
+              <Link className={css.reports} to="/reports">
+                {t("Header.reports")}
+              </Link>
+            )}
+
             <button onClick={() => authStore.setSettingsModalOpen(true)}>
               {t("Header.settings")}
             </button>
+
             <button
               className={css.logout}
               onClick={() => void logOut()}
@@ -86,6 +110,7 @@ export const Header = observer(function Header({
             >
               {t("Header.signIn")}
             </button>
+
             <button
               className={css.register}
               onClick={() => authStore.setAuthModalMode("register")}
@@ -95,6 +120,7 @@ export const Header = observer(function Header({
             </button>
           </>
         )}
+
         {error && (
           <span className={css.actionError} role="alert">
             {error}

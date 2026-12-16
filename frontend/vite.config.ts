@@ -14,6 +14,15 @@ export default defineConfig(({ mode }) => {
         "/auth": { target: backendUrl, changeOrigin: true },
         "/users": { target: backendUrl, changeOrigin: true },
         "/images": { target: backendUrl, changeOrigin: true },
+        "/admin/images": { target: backendUrl, changeOrigin: true },
+        "/admin/verification-history": {
+          target: backendUrl,
+          changeOrigin: true,
+        },
+        "/admin/reports/": {
+          target: backendUrl,
+          changeOrigin: true,
+        },
       },
     },
   };

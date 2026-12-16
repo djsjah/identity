@@ -11,20 +11,20 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import com.identity.app.api.dto.SliceResponseDTO;
-import com.identity.core.admin.image.dto.ImageDTO;
+import com.identity.core.admin.image.dto.AdminImageDTO;
 
-import static com.identity.core.admin.image.config.ImagePaginationConstants.*;
+import static com.identity.core.admin.image.config.AdminImagePaginationConstants.*;
 
 @RestController
 @RequestMapping("/admin/images")
 @RequiredArgsConstructor
 @Tag(name = "Admin Images", description = "Image administration API")
-public class ImageController {
-    private final ImageService imageService;
+public class AdminImageController {
+    private final AdminImageService imageService;
 
     @GetMapping("/all")
     @Operation(summary = "Get all images")
-    public SliceResponseDTO<ImageDTO> getAll(
+    public SliceResponseDTO<AdminImageDTO> getAll(
             @RequestParam(defaultValue = DEFAULT_PAGE) @Min(MIN_PAGE) int page,
             @RequestParam(defaultValue = DEFAULT_SIZE) @Min(MIN_SIZE) @Max(MAX_SIZE) int size
     ) {
@@ -33,7 +33,7 @@ public class ImageController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get image by ID")
-    public ImageDTO getById(@PathVariable String id) { return imageService.getById(id); }
+    public AdminImageDTO getById(@PathVariable String id) { return imageService.getById(id); }
 
     @GetMapping("/exists/{id}")
     @Operation(summary = "Check if an image exists by ID")
@@ -41,7 +41,7 @@ public class ImageController {
 
     @GetMapping("/search")
     @Operation(summary = "Search images by filepath or upload date")
-    public SliceResponseDTO<ImageDTO> search(
+    public SliceResponseDTO<AdminImageDTO> search(
             @RequestParam(defaultValue = DEFAULT_PAGE) @Min(MIN_PAGE) int page,
             @RequestParam(defaultValue = DEFAULT_SIZE) @Min(MIN_SIZE) @Max(MAX_SIZE) int size,
             @RequestParam(required = false) String filepath,

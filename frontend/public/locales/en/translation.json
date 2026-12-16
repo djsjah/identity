@@ -51,7 +51,8 @@
     "signUp": "Sign Up",
     "signOut": "Sign Out",
     "loggedIn": "You are signed in",
-    "settings": "Settings"
+    "settings": "Settings",
+    "reports": "Reports"
   },
   "Auth": {
     "email": "Email",
@@ -97,5 +98,26 @@
     "emailError": "Could not update email",
     "passwordError": "Could not change password",
     "updateError": "Could not save changes"
+  },
+  "Reports": {
+    "title": "Reports",
+    "verificationHistory": "Image Verification History",
+    "description": "Select the period for which you want to generate a report. All dates are in UTC.",
+    "from": "Start date",
+    "to": "End date",
+    "generate": "Generate report",
+    "generating": "Generating report...",
+    "download": "Download PDF",
+    "preview": "Report preview",
+    "previewHint": "If your browser does not support PDF preview, download the report.",
+    "invalidPeriod": "Specify a valid report period",
+    "badRequest": "Could not generate the report for the selected period. Check the dates or select a shorter period.",
+    "generationError": "Could not generate the report. Please try again."
+  },
+  "AdminLogin": {
+    "title": "Administrator Sign In",
+    "description": "Sign in to your administrator account",
+    "signingIn": "Signing in...",
+    "accessDenied": "You must sign in with an administrator account to access this section"
   }
 }

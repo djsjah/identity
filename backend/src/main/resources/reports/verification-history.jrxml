@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="VerificationHistoryReport"
+              language="java"
+              pageWidth="842"
+              pageHeight="595"
+              orientation="Landscape"
+              columnWidth="782"
+              leftMargin="30"
+              rightMargin="30"
+              topMargin="25"
+              bottomMargin="25"
+              whenNoDataType="AllSectionsNoDetail">
+
+    <style name="Default"
+           default="true"
+           fontName="DejaVu Sans"
+           fontSize="11.0"
+           forecolor="#1F2937"/>
+
+    <style name="Header"
+           fontName="DejaVu Sans"
+           fontSize="10.0"
+           bold="true"
+           mode="Opaque"
+           forecolor="#FFFFFF"
+           backcolor="#8200E9"
+           vTextAlign="Middle">
+
+        <paragraph lineSpacing="Proportional" lineSpacingSize="1.2"/>
+        <box leftPadding="5" rightPadding="5"/>
+    </style>
+
+    <style name="Cell"
+           fontName="DejaVu Sans"
+           fontSize="10.0"
+           vTextAlign="Middle">
+
+        <paragraph lineSpacing="Proportional" lineSpacingSize="1.2"/>
+
+        <box topPadding="6"
+             bottomPadding="6"
+             leftPadding="5"
+             rightPadding="5">
+
+            <bottomPen lineWidth="0.5" lineColor="#D1D5DB"/>
+        </box>
+    </style>
+
+    <parameter name="periodFrom" class="java.lang.String"/>
+    <parameter name="periodTo" class="java.lang.String"/>
+    <parameter name="generatedAt" class="java.lang.String"/>
+    <parameter name="totalCount" class="java.lang.Integer"/>
+    <parameter name="realCount" class="java.lang.Long"/>
+    <parameter name="fakeCount" class="java.lang.Long"/>
+    <parameter name="unknownCount" class="java.lang.Long"/>
+
+    <field name="id" class="java.lang.String"/>
+    <field name="verificationDate" class="java.lang.String"/>
+    <field name="userId" class="java.lang.Long"/>
+    <field name="modelVersion" class="java.lang.String"/>
+    <field name="result" class="java.lang.String"/>
+
+    <title height="116">
+        <element kind="staticText"
+                 x="0" y="0"
+                 width="782" height="28"
+                 fontSize="22.0"
+                 bold="true"
+                 forecolor="#8200E9">
+
+            <text><![CDATA[I-Dentity]]></text>
+        </element>
+
+        <element kind="staticText"
+                 x="0" y="30"
+                 width="782" height="22"
+                 fontSize="16.0"
+                 bold="true">
+
+            <text><![CDATA[Отчет по истории проверок изображений]]></text>
+        </element>
+
+        <element kind="textField"
+                 x="0" y="56"
+                 width="782" height="16">
+
+            <expression><![CDATA["Период: " + $P{periodFrom} + " — " + $P{periodTo} + " (UTC)"]]></expression>
+        </element>
+
+        <element kind="textField"
+                 x="0" y="74"
+                 width="782" height="16">
+
+            <expression><![CDATA["Дата формирования: " + $P{generatedAt} + " (UTC)"]]></expression>
+        </element>
+
+        <element kind="textField"
+                 x="0" y="94"
+                 width="782" height="18"
+                 bold="true">
+
+            <expression><![CDATA[
+                "Всего проверок: " + $P{totalCount}
+                + "   |   Подлинные: " + $P{realCount}
+                + "   |   Поддельные: " + $P{fakeCount}
+                + "   |   Прочие: " + $P{unknownCount}
+            ]]></expression>
+        </element>
+    </title>
+
+    <columnHeader height="38">
+        <element kind="staticText"
+                 style="Header"
+                 x="0" y="0"
+                 width="120" height="38">
+
+            <text><![CDATA[Дата проверки (UTC)]]></text>
+        </element>
+
+        <element kind="staticText"
+                 style="Header"
+                 x="120" y="0"
+                 width="96" height="38">
+
+            <text><![CDATA[ID пользователя]]></text>
+        </element>
+
+        <element kind="staticText"
+                 style="Header"
+                 x="216" y="0"
+                 width="86" height="38">
+
+            <text><![CDATA[Версия модели]]></text>
+        </element>
+
+        <element kind="staticText"
+                 style="Header"
+                 x="302" y="0"
+                 width="240" height="38">
+
+            <text><![CDATA[ID проверки]]></text>
+        </element>
+
+        <element kind="staticText"
+                 style="Header"
+                 x="542" y="0"
+                 width="240" height="38">
+
+            <text><![CDATA[Результат модели]]></text>
+        </element>
+    </columnHeader>
+
+    <detail>
+        <band height="44" splitType="Stretch">
+            <element kind="textField"
+                     style="Cell"
+                     x="0" y="0"
+                     width="120" height="44"
+                     textAdjust="StretchHeight">
+
+                <expression><![CDATA[$F{verificationDate}]]></expression>
+            </element>
+
+            <element kind="textField"
+                     style="Cell"
+                     x="120" y="0"
+                     width="96" height="44"
+                     textAdjust="StretchHeight">
+
+                <expression><![CDATA[$F{userId}]]></expression>
+            </element>
+
+            <element kind="textField"
+                     style="Cell"
+                     x="216" y="0"
+                     width="86" height="44"
+                     textAdjust="StretchHeight">
+
+                <expression><![CDATA[$F{modelVersion}]]></expression>
+            </element>
+
+            <element kind="textField"
+                     style="Cell"
+                     x="302" y="0"
+                     width="240" height="44"
+                     textAdjust="StretchHeight">
+
+                <expression><![CDATA[$F{id}]]></expression>
+            </element>
+
+            <element kind="textField"
+                     style="Cell"
+                     x="542" y="0"
+                     width="240" height="44"
+                     textAdjust="StretchHeight">
+
+                <expression><![CDATA[$F{result}]]></expression>
+            </element>
+        </band>
+    </detail>
+
+    <pageFooter height="20">
+        <element kind="staticText"
+                 x="0" y="2"
+                 width="650" height="16"
+                 fontSize="8.0"
+                 forecolor="#6B7280">
+
+            <text><![CDATA[Real — подлинное; Fake — поддельное; fake_probability — оценка вероятности подделки.]]></text>
+        </element>
+
+        <element kind="textField"
+                 x="650" y="2"
+                 width="132" height="16"
+                 fontSize="8.0"
+                 hTextAlign="Right">
+
+            <expression><![CDATA["Страница " + $V{PAGE_NUMBER}]]></expression>
+        </element>
+    </pageFooter>
+</jasperReport>

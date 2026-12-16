@@ -14,28 +14,28 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.identity.app.api.dto.SliceResponseDTO;
 import com.identity.app.logging.LogExecutionTime;
-import com.identity.core.admin.image.dto.ImageDTO;
+import com.identity.core.admin.image.dto.AdminImageDTO;
 import com.identity.persistence.image.ImageRepository;
 
 @Service
 @LogExecutionTime
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class ImageService {
+public class AdminImageService {
     private final ImageRepository imageRepository;
-    private final ImageMapper imageMapper;
+    private final AdminImageMapper imageMapper;
 
-    public SliceResponseDTO<ImageDTO> getAll(int page, int size) {
+    public SliceResponseDTO<AdminImageDTO> getAll(int page, int size) {
         return imageMapper.toSliceResponse(imageRepository.findSlice(pageable(page, size)));
     }
 
-    public ImageDTO getById(String id) {
+    public AdminImageDTO getById(String id) {
         return imageMapper.toDTO(imageRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found"))
         );
     }
 
-    public SliceResponseDTO<ImageDTO> search(int page, int size, String filepath, LocalDateTime uploadDate) {
+    public SliceResponseDTO<AdminImageDTO> search(int page, int size, String filepath, LocalDateTime uploadDate) {
         Pageable pageable = pageable(page, size);
 
         if (filepath != null) {
